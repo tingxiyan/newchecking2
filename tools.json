@@ -1,0 +1,106 @@
+{
+  "tools": [
+    {
+      "name": "text_analyze",
+      "description": "对输入新闻文本进行结构化分析，提取所有客观事实主张，区分事实与观点，标注事实主张的关键要素（人物、时间、地点、事件、数据）。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "news_text": {
+            "type": "string",
+            "description": "待分析的新闻原文文本"
+          }
+        },
+        "required": ["news_text"]
+      }
+    },
+    {
+      "name": "fact_check_retrieve",
+      "description": "针对提取出的具体事实主张，在模拟事实核查知识库中进行检索，寻找佐证或反驳该主张的公开证据、权威来源报道、官方声明等。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "fact_claim": {
+            "type": "string",
+            "description": "需要检索核验的单一事实主张，应具体明确，避免模糊"
+          },
+          "claim_context": {
+            "type": "string",
+            "description": "该事实主张所在的上下文语境，便于准确检索"
+          }
+        },
+        "required": ["fact_claim"]
+      }
+    },
+    {
+      "name": "final_answer",
+      "description": "所有事实主张核验完成、证据充分后，生成最终核查结论表格。当所有主张都有了证据支持或确认无法获取证据时调用此工具。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "conclusions": {
+            "type": "array",
+            "description": "每个事实主张的核查结论列表",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fact_claim": {
+                  "type": "string",
+                  "description": "被核查的事实主张原文"
+                },
+                "source_link": {
+                  "type": "string",
+                  "description": "证据来源链接，无则填\"-\""
+                },
+                "source_title": {
+                  "type": "string",
+                  "description": "证据来源标题，无则填\"-\""
+                },
+                "evidence_summary": {
+                  "type": "string",
+                  "description": "证据摘要说明，客观描述证据内容"
+                },
+                "source_type": {
+                  "type": "string",
+                  "description": "来源类型：官方声明/权威媒体/学术研究/第三方核查/社交平台/其他"
+                },
+                "judgment": {
+                  "type": "string",
+                  "enum": ["真实", "虚假", "无法核实"],
+                  "description": "核验判断结果，三选一"
+                },
+                "reason": {
+                  "type": "string",
+                  "description": "做出该判断的具体理由，基于证据说明"
+                }
+              },
+              "required": ["fact_claim", "source_link", "source_title", "evidence_summary", "source_type", "judgment", "reason"]
+            }
+          }
+        },
+        "required": ["conclusions"]
+      }
+    },
+    {
+      "name": "ask_clarification",
+      "description": "当新闻原文信息不完整、事实主张模糊、缺少关键要素导致无法开展核查时，向用户说明需要补充哪些信息。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "missing_info": {
+            "type": "array",
+            "description": "缺失的关键信息清单",
+            "items": {
+              "type": "string"
+            }
+          },
+          "clarification_prompt": {
+            "type": "string",
+            "description": "面向用户的友好提示，说明需要补充哪些信息才能继续核查"
+          }
+        },
+        "required": ["missing_info", "clarification_prompt"]
+      }
+    }
+  ]
+}
